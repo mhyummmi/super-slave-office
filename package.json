@@ -1,0 +1,20 @@
+{
+  "name": "super-slave-office",
+  "version": "1.0.0",
+  "private": true,
+  "description": "超級奴役所 — a Claude Code plugin that turns every live session into a mouse supervisor in a 3D night-shift office.",
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --dev",
+    "test": "node --test tests/hooks.test.mjs tests/e2e.test.mjs",
+    "test:hooks": "node --test tests/hooks.test.mjs",
+    "test:e2e": "node --test tests/e2e.test.mjs",
+    "shots": "node tests/shots.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.2",
+    "playwright-core": "^1.49.1",
+    "three": "^0.170.0"
+  }
+}

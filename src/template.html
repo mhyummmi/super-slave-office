@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0b0824" />
+  <meta name="description" content="超級奴役所：一座在夜晚城市高樓裡的 3D 粉色霓虹辦公室。三位老鼠主管會在 Claude Code session 工作、等你回覆或閒置時，在辦公室裡快步上班、原地閃燈或到處閒逛。" />
+  <title>超級奴役所 · 夜班辦公室</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23ffb3da'/%3E%3Ccircle cx='48' cy='16' r='11' fill='%23ffb3da'/%3E%3Cpath d='M32 13c11.6 0 20 8.6 20 20 0 10.8-8.9 18-20 18s-20-7.2-20-18c0-11.4 8.4-20 20-20Z' fill='%23ff8fc8'/%3E%3Cellipse cx='32' cy='45' rx='11' ry='8' fill='%23fff2fa'/%3E%3Ccircle cx='24' cy='33' r='3.4' fill='%232a1648'/%3E%3Ccircle cx='40' cy='33' r='3.4' fill='%232a1648'/%3E%3Cellipse cx='32' cy='40.5' rx='3' ry='2.3' fill='%23ff5f9e'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@400;500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>/*__CSS__*/</style>
+</head>
+<body>
+  <div id="app" class="app is-loading">
+    <h1 class="sr-only" id="page-title">超級奴役所 — 3D 夜班辦公室</h1>
+    <div id="stage" class="stage"></div>
+    <div class="ambient-vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="hud-top">
+      <div class="brand-cluster">
+        <button type="button" class="brand" id="brand-home" aria-label="回到辦公室總覽" title="回到總覽">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="markA" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#FFE0F0" /><stop offset=".45" stop-color="#FF8FC8" /><stop offset="1" stop-color="#A99BFF" />
+                </linearGradient>
+              </defs>
+              <circle cx="16.5" cy="16.5" r="11.5" fill="url(#markA)" />
+              <circle cx="47.5" cy="16.5" r="11.5" fill="url(#markA)" />
+              <circle cx="16.5" cy="16.5" r="5.6" fill="#FFE3F2" />
+              <circle cx="47.5" cy="16.5" r="5.6" fill="#FFE3F2" />
+              <path d="M32 13c11.6 0 20 8.6 20 20 0 10.8-8.9 18-20 18s-20-7.2-20-18c0-11.4 8.4-20 20-20Z" fill="url(#markA)" />
+              <ellipse cx="32" cy="45" rx="11" ry="8" fill="#FFF2FA" opacity=".9" />
+              <circle cx="24" cy="33" r="3.4" fill="#2A1648" />
+              <circle cx="40" cy="33" r="3.4" fill="#2A1648" />
+              <circle cx="25.2" cy="31.8" r="1.15" fill="#fff" />
+              <circle cx="41.2" cy="31.8" r="1.15" fill="#fff" />
+              <ellipse cx="32" cy="40.5" rx="3" ry="2.3" fill="#FF5F9E" />
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name" id="brand-name">超級奴役所</span>
+            <span class="brand-sub"><i class="live-dot" aria-hidden="true"></i><span id="brand-sub"><span class="sub-long">SUPER SLAVE OFFICE · 35F NIGHT SHIFT</span><span class="sub-short">35F · NIGHT SHIFT</span></span></span>
+          </span>
+        </button>
+        <button type="button" class="pill-btn" id="open-settings" aria-haspopup="dialog" aria-controls="settings-modal" aria-label="開啟設定" title="設定（公司名稱、主管名字、職稱、房間名稱）">
+          <span class="pill-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8.4a3.6 3.6 0 1 0 0 7.2 3.6 3.6 0 0 0 0-7.2Zm8.2 3.6c0-.5 0-.9-.1-1.4l2-1.5-1.9-3.3-2.4.9c-.7-.6-1.4-1-2.2-1.4L15.2 3h-3.8l-.4 2.3c-.8.4-1.5.8-2.2 1.4l-2.4-.9-1.9 3.3 2 1.5a10 10 0 0 0 0 2.8l-2 1.5 1.9 3.3 2.4-.9c.7.6 1.4 1 2.2 1.4l.4 2.3h3.8l.4-2.3c.8-.4 1.5-.8 2.2-1.4l2.4.9 1.9-3.3-2-1.5c.1-.5.1-.9.1-1.4Z"/></svg></span>
+          <span class="pill-label">設定</span>
+        </button>
+      </div>
+
+      <div class="clock" aria-label="現在時間">
+        <time class="clock-time" id="clock-time">--:--:--</time>
+        <div class="clock-meta">
+          <span id="clock-date">--.-- · 週-</span>
+          <span class="clock-shift"><i aria-hidden="true"></i>夜班 ON AIR</span>
+        </div>
+      </div>
+    </header>
+
+    <aside class="roster glass-panel" id="roster" aria-label="主管名單">
+      <div class="roster-head">
+        <span class="roster-title" id="roster-title">主管名單</span>
+        <span class="roster-kicker" aria-hidden="true"><i></i>SUPERVISORS · 3 SEATS</span>
+      </div>
+      <div class="roster-list" id="roster-list"></div>
+      <p class="roster-extra" id="roster-extra" hidden></p>
+    </aside>
+
+    <aside class="info-card glass-panel" id="info-card" aria-label="資訊卡" aria-hidden="true" inert>
+      <button type="button" class="icon-close" id="info-close" aria-label="關閉資訊卡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 5A1 1 0 0 0 5 6.3L10.6 12 5 17.7A1 1 0 0 0 6.3 19L12 13.4 17.7 19a1 1 0 0 0 1.4-1.3L13.4 12 19 6.3A1 1 0 0 0 17.7 5L12 10.6 6.3 5Z"/></svg></button>
+      <div id="info-body"></div>
+    </aside>
+
+    <div class="nav-hint" aria-hidden="true"><kbd>1</kbd>–<kbd>6</kbd> 切換視角 · <kbd>←</kbd><kbd>→</kbd> 巡房 · <kbd>Esc</kbd> 關閉</div>
+    <nav class="room-nav glass-panel" id="room-nav" aria-label="房間導覽"></nav>
+
+    <section class="intro" id="intro" aria-label="開場" hidden>
+      <div class="intro-bg" aria-hidden="true"></div>
+      <div class="intro-inner">
+        <p class="intro-kicker" id="intro-kicker">WELCOME TO THE NIGHT SHIFT · 35F</p>
+        <p class="intro-title" id="intro-title">超級奴役所</p>
+        <p class="intro-sub">三位主管，垂頭喪氣地上班了。</p>
+      </div>
+      <button type="button" class="intro-skip" id="intro-skip">跳過開場 <kbd>Esc</kbd></button>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sr-only" id="live-region" aria-live="polite" aria-atomic="true"></div>
+
+    <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+      <div class="modal-scrim" aria-hidden="true"></div>
+      <div class="settings-panel" id="settings-panel">
+        <div class="settings-head">
+          <div>
+            <p class="sheet-kicker">CUSTOMISE YOUR OFFICE</p>
+            <h2 class="sheet-title" id="settings-title">辦公室設定</h2>
+          </div>
+          <button type="button" class="icon-close" id="settings-close" aria-label="關閉設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 5A1 1 0 0 0 5 6.3L10.6 12 5 17.7A1 1 0 0 0 6.3 19L12 13.4 17.7 19a1 1 0 0 0 1.4-1.3L13.4 12 19 6.3A1 1 0 0 0 17.7 5L12 10.6 6.3 5Z"/></svg></button>
+        </div>
+        <form id="settings-form" novalidate></form>
+        <p class="settings-note">所有變更只儲存在這台裝置的瀏覽器（localStorage），不會上傳到任何地方。房間擺設、滑鼠顏色與即時 session 狀態不受影響。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div class="loader-inner">
+      <div class="loader-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="markB" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FFE0F0" /><stop offset=".45" stop-color="#FF8FC8" /><stop offset="1" stop-color="#A99BFF" />
+            </linearGradient>
+          </defs>
+          <circle cx="16.5" cy="16.5" r="11.5" fill="url(#markB)" />
+          <circle cx="47.5" cy="16.5" r="11.5" fill="url(#markB)" />
+          <circle cx="16.5" cy="16.5" r="5.6" fill="#FFE3F2" />
+          <circle cx="47.5" cy="16.5" r="5.6" fill="#FFE3F2" />
+          <path d="M32 13c11.6 0 20 8.6 20 20 0 10.8-8.9 18-20 18s-20-7.2-20-18c0-11.4 8.4-20 20-20Z" fill="url(#markB)" />
+          <ellipse cx="32" cy="45" rx="11" ry="8" fill="#FFF2FA" opacity=".9" />
+          <circle cx="24" cy="33" r="3.4" fill="#2A1648" />
+          <circle cx="40" cy="33" r="3.4" fill="#2A1648" />
+          <circle cx="25.2" cy="31.8" r="1.15" fill="#fff" />
+          <circle cx="41.2" cy="31.8" r="1.15" fill="#fff" />
+          <ellipse cx="32" cy="40.5" rx="3" ry="2.3" fill="#FF5F9E" />
+        </svg>
+      </div>
+      <p class="loader-kicker">SUPER SLAVE OFFICE · 35F</p>
+      <p class="loader-title" id="loader-title">超級奴役所</p>
+      <div class="loader-bar" aria-hidden="true"><i></i></div>
+      <p class="loader-note" id="loader-note">正在點亮霓虹燈條、擦亮噴水池、叫醒三位主管…</p>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">超級奴役所需要 JavaScript 才能點亮這間 3D 辦公室。請在瀏覽器設定中允許 JavaScript 後重新整理。</div>
+  </noscript>
+
+  <script>/*__JS__*/</script>
+</body>
+</html>

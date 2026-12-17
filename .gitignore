@@ -1,0 +1,12 @@
+# dependencies
+node_modules/
+
+# test output (screenshots, temp browser profiles)
+tests/artifacts/
+*.log
+
+# editor / OS junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

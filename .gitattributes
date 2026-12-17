@@ -1,0 +1,5 @@
+# Keep shell scripts LF everywhere: hooks are executed with bash directly.
+* text=auto eol=lf
+*.sh text eol=lf
+*.png binary
+*.jpg binary

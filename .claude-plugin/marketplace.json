@@ -1,0 +1,27 @@
+{
+  "name": "super-slave-office",
+  "owner": {
+    "name": "Yumi Mok"
+  },
+  "metadata": {
+    "description": "超級奴役所 — 用 3D 夜班辦公室看 Claude Code session 的即時狀態。",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "super-slave-office",
+      "displayName": "超級奴役所",
+      "source": "./",
+      "description": "把 Claude Code 每個執行中的 session 變成 3D 夜班辦公室裡的一隻老鼠主管：工作中快步走回自己的辦公室、等你回覆時停在原地名牌閃黃字、閒置時到處逛。內含 /office 指令開啟頁面。",
+      "version": "1.0.0",
+      "category": "fun",
+      "tags": [
+        "fun",
+        "3d",
+        "three.js",
+        "dashboard",
+        "visualization"
+      ]
+    }
+  ]
+}
