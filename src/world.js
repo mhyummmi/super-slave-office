@@ -1142,11 +1142,9 @@ function makePlanter(scene, world, x, z, scale, seed, accent = '#ff8fc8') {
 function buildTrees(scene, world) {
   makePlanter(scene, world, -13.5, 24.7, 1.0, 901, '#ff8fc8');
   makePlanter(scene, world, 13.5, 24.7, 1.0, 902, '#8f9dff');
-  // trees in the gaps between rooms, behind the offices
-  const backA = -Math.PI / 6;
-  const backB = (7 * Math.PI) / 6;
-  makePlanter(scene, world, Math.cos(backA) * 21.7, Math.sin(backA) * 21.7, 1.2, 903, '#ffd166');
-  makePlanter(scene, world, Math.cos(backB) * 21.7, Math.sin(backB) * 21.7, 1.2, 904, '#ff8fc8');
+  // two trees moved to the far sides so the three rooms in a row have a clear footprint
+  makePlanter(scene, world, 24, -2, 1.2, 903, '#ffd166');
+  makePlanter(scene, world, -24, -2, 1.2, 904, '#ff8fc8');
 
   // drifting petals
   const COUNT = 90;

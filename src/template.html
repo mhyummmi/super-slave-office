@@ -72,9 +72,37 @@
       <p class="roster-extra" id="roster-extra" hidden></p>
     </aside>
 
+    <aside class="work-panel glass-panel" id="work-panel" aria-label="總覽">
+      <div class="ov-head"><span class="ov-title">總覽</span><span class="ov-kicker"><i></i>OVERVIEW</span></div>
+      <div class="work-tabs" id="work-tabs" role="group" aria-label="揀邊隻老鼠睇佢做咗咩"></div>
+      <div class="work-overview" id="work-overview" role="list"></div>
+    </aside>
+
+    <section class="center-panel glass-panel" id="center-panel" aria-label="做咗咩與指派任務" aria-hidden="true" inert>
+      <div class="work-head">
+        <div class="work-title-row">
+          <h2 class="work-name" id="work-name">—</h2>
+          <span class="inline-chip" id="work-status" data-tone="dim"><i></i>未連線</span>
+        </div>
+        <div class="center-actions">
+          <button type="button" class="work-sound" id="work-sound" aria-pressed="true" aria-label="完成提示聲開關" title="完成提示聲">🔔</button>
+          <button type="button" class="center-close" id="center-close" aria-label="關閉視窗" title="關閉（Esc）"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 5A1 1 0 0 0 5 6.3L10.6 12 5 17.7A1 1 0 0 0 6.3 19L12 13.4 17.7 19a1 1 0 0 0 1.4-1.3L13.4 12 19 6.3A1 1 0 0 0 17.7 5L12 10.6 6.3 5Z"/></svg></button>
+        </div>
+      </div>
+      <div class="work-feed" id="work-feed" aria-live="polite"></div>
+      <div class="work-task" id="work-task"></div>
+    </section>
+
     <aside class="info-card glass-panel" id="info-card" aria-label="資訊卡" aria-hidden="true" inert>
       <button type="button" class="icon-close" id="info-close" aria-label="關閉資訊卡"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.3 5A1 1 0 0 0 5 6.3L10.6 12 5 17.7A1 1 0 0 0 6.3 19L12 13.4 17.7 19a1 1 0 0 0 1.4-1.3L13.4 12 19 6.3A1 1 0 0 0 17.7 5L12 10.6 6.3 5Z"/></svg></button>
       <div id="info-body"></div>
+    </aside>
+
+    <aside class="tl-panel glass-panel" id="tl-panel" aria-label="項目 Timeline">
+      <div class="tl-head"><button type="button" class="tl-toggle" id="tl-toggle" aria-expanded="true" aria-controls="tl-list" title="收埋／展開"><span class="tl-chev" aria-hidden="true">▾</span><span class="tl-title">項目 TIMELINE</span></button><div class="tl-actions"><button type="button" class="tl-act" id="tl-add" title="新增項目" aria-label="新增項目">＋</button><button type="button" class="tl-act" id="tl-zoom" title="放大（可以編輯項目）" aria-label="放大" aria-pressed="false">⤢</button></div></div>
+      <div class="tl-axis" id="tl-axis" aria-hidden="true"></div>
+      <div class="tl-list" id="tl-list"></div>
+      <div class="tl-legend" id="tl-legend"></div>
     </aside>
 
     <div class="nav-hint" aria-hidden="true"><kbd>1</kbd>–<kbd>6</kbd> 切換視角 · <kbd>←</kbd><kbd>→</kbd> 巡房 · <kbd>Esc</kbd> 關閉</div>
@@ -143,5 +171,254 @@
   </noscript>
 
   <script>/*__JS__*/</script>
+  <script src="tl-projects.js"></script>
+  <script>
+  /* 項目 Timeline — demo data by default. Put your own list in tl-projects.js (window.__TL_PROJECTS__, kept outside git). Edits are saved in this browser (localStorage "tl-projects-v1"). */
+  (() => {
+    const MS = [
+      ["sow",   "SOW signed",  "#c9a6ff"],
+      ["fds",   "FDS sign",    "#ff8fc8"],
+      ["end",   "End date",    "#9d90c4"],
+      ["ess",   "ESS 發版",     "#8fe8ff"],
+      ["robot", "機器人入場",   "#ffb48f"],
+      ["deploy","部署",         "#8f9dff"],
+      ["sit",   "軟件SIT",      "#b8f1ff"],
+      ["int",   "內部聯調",     "#a99bff"],
+      ["cust",  "客戶聯調",     "#ffc5e5"],
+      ["pre",   "初驗",         "#ffe27a"],
+      ["golive","Go live",      "#8af0d0"],
+      ["final", "終驗",         "#ffd166"]
+    ];
+    const DEMO = [
+      { id: "PRJ-1001", name: "Sample Client — Warehouse A", days: 120,
+        d: { sow: "2026-08-03", fds: "2026-09-14", ess: "2026-11-02", deploy: "2026-12-07", sit: "2027-01-11", golive: "2027-02-15" } },
+      { id: "PRJ-1002", name: "Sample Client — Plant B",
+        d: { sow: "2026-10-01", fds: "2026-11-16", int: "2027-01-18", pre: "2027-03-08", final: "2027-04-19" } },
+      { id: "PRJ-1003", name: "Sample Client — Site C", days: 80, d: {} }
+    ];
+    const DEFAULTS = Array.isArray(window.__TL_PROJECTS__) && window.__TL_PROJECTS__.length ? window.__TL_PROJECTS__ : DEMO;
+    const KEY = "tl-projects-v1";
+    const uid = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    let projects = null;
+    try { projects = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (!Array.isArray(projects)) projects = DEFAULTS.map(p => ({ ...p, d: { ...p.d } }));
+    projects.forEach(p => { p.uid = p.uid || uid(); p.d = p.d || {}; });
+    const save = () => {
+      try { localStorage.setItem(KEY, JSON.stringify(projects.filter(p => !p._new).map(({ _new, ...p }) => p))); } catch (e) {}
+    };
+
+    const panel = document.getElementById("tl-panel");
+    const list = document.getElementById("tl-list");
+    const zoomBtn = document.getElementById("tl-zoom");
+    const addBtn = document.getElementById("tl-add");
+    const DAY = 864e5;
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const fmt = s => s.replace(/-/g, "/");
+    const open = new Set();
+    let editing = null, wide = false;
+
+    // axis: from the start of the earliest month (min 2026-09) to 12+ months later
+    function axisRange() {
+      let lo = Date.parse("2026-09-01"), hi = Date.parse("2027-09-01");
+      projects.forEach(p => Object.values(p.d).forEach(v => {
+        const t = Date.parse(v);
+        if (!isNaN(t) && t > Date.parse("2026-06-01")) { if (t > hi) hi = t; }
+      }));
+      return [lo, hi + 15 * DAY];
+    }
+
+    function liveIds() {
+      const txt = Array.from(document.querySelectorAll(".roster-project, .work-item-text, .ov-text"))
+        .map(e => e.textContent || "").join(" ");
+      return new Set(projects.map(p => p.id).filter(id => id && txt.includes(id)));
+    }
+
+    function editorHtml(p) {
+      const grid = MS.map(([k, l, c]) =>
+        `<label><span><i style="--c:${c}"></i>${esc(l)}</span><input type="date" name="d:${k}" value="${esc(p.d[k] || "")}"></label>`).join("");
+      return `<div class="tl-form">` +
+        `<div class="tl-form-row">` +
+        `<label>項目編號<input name="id" value="${esc(p.id)}" placeholder="PRJ-1001" maxlength="40"></label>` +
+        `<label>項目名稱<input name="name" value="${esc(p.name)}" placeholder="Client - Site" maxlength="120"></label>` +
+        `<label>Man days<input name="days" type="number" min="0" step="1" value="${p.days == null ? "" : esc(p.days)}"></label>` +
+        `</div>` +
+        `<div class="tl-form-grid">${grid}</div>` +
+        `<p class="tl-form-err" data-err></p>` +
+        `<div class="tl-form-actions">` +
+        (p._new ? "" : `<button type="button" class="danger" data-act="delete">刪除項目</button>`) +
+        `<span class="sp"></span>` +
+        `<button type="button" data-act="cancel">取消</button>` +
+        `<button type="button" class="primary" data-act="save">儲存</button>` +
+        `</div></div>`;
+    }
+
+    function render(force) {
+      if (!list) return;
+      if (editing && !force) return;              // don't wipe a form that is being filled in
+      const now = Date.now();
+      const [AX0, AX1] = axisRange();
+      const pct = t => Math.max(0, Math.min(100, (t - AX0) / (AX1 - AX0) * 100));
+      const axis = document.getElementById("tl-axis");
+      if (axis) {
+        const months = Math.round((AX1 - AX0) / (30.44 * DAY));
+        const step = wide ? 1 : 2;
+        let h = "";
+        for (let m = 0; m <= months; m += step) {
+          const d = new Date(new Date(AX0).getFullYear(), new Date(AX0).getMonth() + m, 1);
+          if (d.getTime() > AX1) break;
+          h += `<span style="left:${pct(d.getTime())}%">${String(d.getFullYear()).slice(2)}/${String(d.getMonth() + 1).padStart(2, "0")}</span>`;
+        }
+        axis.innerHTML = h;
+      }
+      const lg = document.getElementById("tl-legend");
+      if (lg && !lg.childElementCount) lg.innerHTML = MS.map(([, l, c]) => `<span style="--c:${c}"><i></i>${esc(l)}</span>`).join("") +
+        '<span><i style="background:none;border-left:1.5px dashed #ffe27a;border-radius:0;width:0;height:9px"></i>今日</span>';
+
+      const live = liveIds();
+      const rows = projects.map(p => {
+        const isLive = !!p.id && live.has(p.id);
+        if (editing === p.uid) {
+          return { isLive: false, html: `<div class="tl-item is-editing" data-uid="${p.uid}">${editorHtml(p)}</div>` };
+        }
+        const ms = MS.filter(([k]) => p.d[k] && !isNaN(Date.parse(p.d[k]))).map(([k, l, c]) => ({ k, l, c, s: p.d[k], t: Date.parse(p.d[k]) }))
+          .sort((a, b) => a.t - b.t);
+        const next = ms.find(m => m.t >= now - DAY / 2);
+        let nextTxt;
+        if (!ms.length) nextTxt = "未有日期";
+        else if (next) {
+          const dd = Math.round((next.t - now) / DAY);
+          nextTxt = `下一步：<strong>${esc(next.l)}</strong> ${fmt(next.s)}（${dd <= 0 ? "今日" : dd + " 日後"}）`;
+        } else nextTxt = "所有里程碑已過";
+        if (p.days != null && p.days !== "") nextTxt += ` · ${esc(p.days)} man days`;
+        const span = ms.length > 1 ? `<i class="tl-span" style="left:${pct(ms[0].t)}%;width:${pct(ms[ms.length - 1].t) - pct(ms[0].t)}%"></i>` : "";
+        const dots = ms.map(m => `<i class="tl-dot${m.t < now ? " is-past" : ""}" style="left:${pct(m.t)}%;--c:${m.c}" title="${esc(m.l)} ${fmt(m.s)}"></i>`).join("");
+        const detail = ms.map(m => `<i style="--c:${m.c}"></i><span class="${m.t < now ? "past" : ""}">${esc(m.l)}</span><span class="${m.t < now ? "past" : ""}">${fmt(m.s)}</span>`).join("");
+        return { isLive, html:
+          `<div class="tl-item${isLive ? " is-live" : ""}${ms.length ? "" : " is-empty"}${open.has(p.uid) ? " is-open" : ""}" data-uid="${p.uid}" role="button" tabindex="0">` +
+          `<p class="tl-name"><b>${esc(p.id || "—")}</b><span>${esc(p.name || "（未命名）")}</span>${isLive ? "<em>進行中</em>" : ""}` +
+          (wide ? `<button type="button" class="tl-edit" data-act="edit">✎ 編輯</button>` : "") + `</p>` +
+          `<div class="tl-track">${span}${dots}<i class="tl-today" style="left:${pct(now)}%"></i></div>` +
+          `<p class="tl-next">${nextTxt}</p>` +
+          (ms.length ? `<div class="tl-detail">${detail}</div>` : "") + `</div>` };
+      });
+      rows.sort((a, b) => (b.isLive ? 1 : 0) - (a.isLive ? 1 : 0));
+      const html = rows.map(r => r.html).join("");
+      if (force || list._html !== html) { list._html = html; list.innerHTML = html; }
+    }
+
+    function ensureExpanded() {
+      if (panel.classList.contains("is-collapsed")) { const t = document.getElementById("tl-toggle"); t && t.click(); }
+    }
+    function setWide(on) {
+      wide = on;
+      panel.classList.toggle("is-wide", on);
+      zoomBtn.setAttribute("aria-pressed", on ? "true" : "false");
+      zoomBtn.textContent = on ? "⤡" : "⤢";
+      zoomBtn.title = on ? "縮細" : "放大（可以編輯項目）";
+      if (!on && editing) cancelEdit();
+      render(true);
+    }
+    function cancelEdit() {
+      const p = projects.find(x => x.uid === editing);
+      if (p && p._new) projects = projects.filter(x => x !== p);
+      editing = null;
+    }
+    function startEdit(u) {
+      if (editing && editing !== u) cancelEdit();
+      editing = u;
+      render(true);
+      const item = list.querySelector(`[data-uid="${u}"]`);
+      if (item) { item.scrollIntoView({ block: "nearest" }); const f = item.querySelector("input"); f && f.focus(); }
+    }
+    function saveEdit(item) {
+      const p = projects.find(x => x.uid === editing);
+      if (!p) { editing = null; render(true); return; }
+      const val = n => (item.querySelector(`[name="${n}"]`) || {}).value || "";
+      const id = val("id").trim(), name = val("name").trim(), days = val("days").trim();
+      const err = item.querySelector("[data-err]");
+      if (!id && !name) { err.textContent = "最少要填項目編號或者名稱。"; return; }
+      const d = {};
+      MS.forEach(([k]) => { const v = val("d:" + k); if (v) d[k] = v; });
+      p.id = id; p.name = name; p.d = d;
+      if (days === "") delete p.days; else p.days = Math.max(0, Math.round(Number(days)) || 0);
+      delete p._new;
+      editing = null;
+      save();
+      render(true);
+    }
+
+    if (list) list.addEventListener("click", ev => {
+      const act = ev.target.closest("[data-act]");
+      const item = ev.target.closest(".tl-item");
+      if (act && item) {
+        ev.stopPropagation();
+        const a = act.dataset.act, u = item.dataset.uid;
+        if (a === "edit") startEdit(u);
+        else if (a === "cancel") { cancelEdit(); render(true); }
+        else if (a === "save") saveEdit(item);
+        else if (a === "delete") {
+          const p = projects.find(x => x.uid === u);
+          if (p && confirm(`確定刪除「${(p.id ? p.id + " " : "") + (p.name || "")}」？`)) {
+            projects = projects.filter(x => x !== p); editing = null; save(); render(true);
+          }
+        }
+        return;
+      }
+      if (!item || item.classList.contains("is-editing")) return;
+      const u = item.dataset.uid;
+      open.has(u) ? open.delete(u) : open.add(u);
+      item.classList.toggle("is-open");
+    });
+    if (list) list.addEventListener("keydown", ev => {
+      const item = ev.target.closest(".tl-item.is-editing");
+      if (item && ev.key === "Enter" && ev.target.tagName === "INPUT") { ev.preventDefault(); saveEdit(item); }
+      if (item && ev.key === "Escape") { ev.stopPropagation(); cancelEdit(); render(true); }
+    });
+    zoomBtn && zoomBtn.addEventListener("click", () => { ensureExpanded(); setWide(!wide); });
+    addBtn && addBtn.addEventListener("click", () => {
+      ensureExpanded();
+      if (!wide) setWide(true);
+      if (editing) cancelEdit();
+      const p = { uid: uid(), id: "", name: "", d: {}, _new: true };
+      projects.unshift(p);
+      startEdit(p.uid);
+    });
+
+    render(true);
+    setInterval(() => render(false), 5000);
+  })();
+  </script>
+
+  <script>
+  /* Timeline collapse: click the header to toggle; auto-collapse to a header bar while the centre dialog is open. */
+  (() => {
+    const panel = document.getElementById("tl-panel"), btn = document.getElementById("tl-toggle");
+    const app = document.getElementById("app"), center = document.getElementById("center-panel");
+    if (!panel || !btn) return;
+    let userCollapsed = false;
+    try { userCollapsed = localStorage.getItem("tl-collapsed") === "1"; } catch (e) {}
+    const set = c => { panel.classList.toggle("is-collapsed", c); btn.setAttribute("aria-expanded", c ? "false" : "true"); };
+    set(userCollapsed);
+    btn.addEventListener("click", () => {
+      const c = !panel.classList.contains("is-collapsed");
+      set(c);
+      if (!app.classList.contains("has-center")) {
+        userCollapsed = c;
+        try { localStorage.setItem("tl-collapsed", c ? "1" : "0"); } catch (e) {}
+      }
+    });
+    if (center) {
+      let wasOpen = center.classList.contains("is-open");
+      const sync = () => {
+        const open = center.classList.contains("is-open");
+        if (open === wasOpen) return;
+        wasOpen = open;
+        app.classList.toggle("has-center", open);
+        set(open ? true : userCollapsed);
+      };
+      new MutationObserver(sync).observe(center, { attributes: true, attributeFilter: ["class"] });
+    }
+  })();
+  </script>
 </body>
 </html>

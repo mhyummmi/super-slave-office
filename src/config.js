@@ -27,7 +27,7 @@ export const ROOM_DEFS = [
   {
     id: 'intel',
     code: '02',
-    angle: Math.PI / 6,
+    angle: (-154 * Math.PI) / 180,
     accent: '#8f9dff',
     accent2: '#b8f1ff',
     deep: '#6476ff',
@@ -40,7 +40,7 @@ export const ROOM_DEFS = [
   {
     id: 'keiji',
     code: '03',
-    angle: (5 * Math.PI) / 6,
+    angle: (-26 * Math.PI) / 180,
     accent: '#ffd166',
     accent2: '#ffb48f',
     deep: '#ffae3d',
@@ -153,9 +153,10 @@ export function mulberry32(seed) {
 // ── Room coordinate frames ─────────────────────────────────────────────────
 export function roomFrame(index) {
   const def = ROOM_DEFS[index];
-  const u = { x: Math.cos(def.angle), z: Math.sin(def.angle) };
-  const center = { x: u.x * RING_RADIUS, z: u.z * RING_RADIUS };
-  const rotY = Math.atan2(u.x, u.z);
+  // 三間房並排喺噴水池後面，全部門口朝向正前方（+z）
+  const u = { x: 0, z: -1 };
+  const center = { x: [0, -15.6, 15.6][index] ?? 0, z: -14.2 };
+  const rotY = Math.PI;
   const cos = Math.cos(rotY);
   const sin = Math.sin(rotY);
   const toWorld = (lx, lz) => ({
@@ -176,7 +177,7 @@ export function roomFrame(index) {
     toWorld,
     toLocal,
     door: toWorld(0, -ROOM_RADIUS),
-    approach: { x: u.x * 6.1, z: u.z * 6.1 },
+    approach: { x: center.x, z: center.z + 8.1 },
     inner: toWorld(0, -6.45),
     work: toWorld(0, -3.5),
     // direction the supervisor faces while working at the holo terminal
@@ -242,6 +243,60 @@ export function saveSettings(settings) {
   } catch (_) {
     return false;
   }
+}
+
+// ── 席位 ↔ session 綁定（每個滑鼠負責邊個 session）──────────────────────────
+// 值係 sessionId 或 null（自動：跟 session 開啟次序分配）。
+export const BINDINGS_KEY = 'super-slave-office.bindings.v1';
+
+export function loadBindings() {
+  try {
+    const raw = localStorage.getItem(BINDINGS_KEY);
+    if (!raw) return [null, null, null];
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return [null, null, null];
+    return [0, 1, 2].map((i) => (typeof parsed[i] === 'string' && parsed[i] ? parsed[i].slice(0, 128) : null));
+  } catch (_) {
+    return [null, null, null];
+  }
+}
+
+export function saveBindings(bindings) {
+  try {
+    const clean = [0, 1, 2].map((i) => (typeof bindings?.[i] === 'string' && bindings[i] ? bindings[i] : null));
+    localStorage.setItem(BINDINGS_KEY, JSON.stringify(clean));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+// 將 live sessions 分配到三個席位：先放已綁定嘅，再用開啟次序補位。
+// 回傳 seats（長度 3，冇 session 嘅位係 null）同走廊排隊數目。
+export function assignSeats(sessions, bindings) {
+  const list = Array.isArray(sessions) ? sessions.filter(Boolean) : [];
+  const byId = new Map(list.map((s) => [s.sessionId, s]));
+  const seats = [null, null, null];
+  const claimed = new Set();
+  if (Array.isArray(bindings)) {
+    for (let i = 0; i < 3; i++) {
+      const sid = bindings[i];
+      const s = sid && byId.get(sid);
+      if (s && !claimed.has(s.sessionId)) {
+        seats[i] = s;
+        claimed.add(s.sessionId);
+      }
+    }
+  }
+  const rest = list.filter((s) => !claimed.has(s.sessionId));
+  let k = 0;
+  for (let i = 0; i < 3; i++) {
+    if (!seats[i] && k < rest.length) {
+      seats[i] = rest[k++];
+      claimed.add(seats[i].sessionId);
+    }
+  }
+  return { seats, overflow: Math.max(0, list.length - 3) };
 }
 
 // ── Roster parsing (defensive: roster.js is plain script output) ───────────

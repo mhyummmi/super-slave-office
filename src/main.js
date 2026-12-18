@@ -13,6 +13,9 @@ import {
   cloneDefaults,
   clamp,
   loadSettings,
+  loadBindings,
+  saveBindings,
+  assignSeats,
   normalizeRoster,
   roomFrame,
   easeInOutCubic,
@@ -33,6 +36,7 @@ const VIEW_KEYS = ['1', '2', '3', '4', '5', '6'];
 const state = {
   ready: false,
   settings: loadSettings(),
+  bindings: loadBindings(),
   roster: normalizeRoster(null),
   reducedMotion: false,
   introRunning: false,
@@ -61,8 +65,8 @@ function computePose(key) {
   const offset = new THREE.Vector3();
   let fit = 1;
   if (key === 'overview') {
-    target.set(0, 1.0, 5.4);
-    offset.set(6.0, 39.0, 60.0);
+    target.set(0, 1, 3);
+    offset.set(0, 39, 60);
     fit = clamp(1.25 / aspect, 1, 2.6);
   } else if (key === 'fountain') {
     target.set(0, 1.45, 0.4);
@@ -224,6 +228,7 @@ function navigateTo(view) {
     flyTo('overview');
     ui.syncSelection('overview', null);
     ui.closeInfo();
+    if (ui._closeCenter) ui._closeCenter();
   } else if (view.startsWith('room-')) {
     const i = Number(view.slice(5));
     flight = null;
@@ -331,10 +336,16 @@ async function applySettings(next, { initial = false } = {}) {
 
 // ── Roster polling ─────────────────────────────────────────────────────────
 let rosterLoadedOnce = false;
+function applySeats() {
+  const { seats, overflow } = assignSeats(state.roster.sessions, state.bindings);
+  state.seats = seats;
+  if (crew) crew.applyRoster(seats);
+  if (ui) ui.updateRoster(seats, state.roster.updatedAt, { overflow, all: state.roster.sessions });
+}
+
 function handleRoster(data) {
   state.roster = data;
-  if (crew) crew.applyRoster(data.sessions);
-  if (ui) ui.updateRoster(data.sessions, data.updatedAt);
+  applySeats();
 }
 
 function pollRoster() {
@@ -693,12 +704,20 @@ async function boot() {
   // UI exists first so even fatal WebGL errors can be surfaced in the loader.
   ui = new OfficeUI({
     settings: state.settings,
+    bindings: state.bindings,
     callbacks: {
       onNavigate: (view) => navigateTo(view),
       onSelectCharacter: (i) => focusCharacter(i),
       onSkipIntro: () => skipIntro(),
       onSettingsChange: async (next) => {
         await applySettings(next);
+      },
+      onBindingsChange: (next) => {
+        state.bindings = next;
+        saveBindings(next);
+        if (ui) ui.bindings = next;
+        applySeats();
+        ui.toast('已更新負責嘅 session');
       },
     },
   });
